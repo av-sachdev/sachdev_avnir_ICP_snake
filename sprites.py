@@ -73,6 +73,7 @@ class Player(Sprite):
         print("player instance created")
         self.load_images()
         self.coins = 0
+        self.mob_hits_counter = 0
 
     # gets player input
     def get_keys(self):
@@ -173,6 +174,16 @@ class Player(Sprite):
         mob_hits = pg.sprite.spritecollide(self, self.game.all_mobs, collide_hit_rect)
         if mob_hits:
             print("mob hit")
+            self.mob_hits_counter+=1
+
+        if self.mob_hits_counter == 3:
+            self.game.playing = False
+            self.game.running = False
+
+
+        cactus_hits = pg.sprite.spritecollide(self, self.game.all_cactus, collide_hit_rect)
+        if cactus_hits:
+            print("cactus hit")
             self.game.playing = False
             self.game.running = False
  
@@ -354,7 +365,7 @@ class Wall(Sprite):
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(GREEN)
+        self.image.fill(YELLOW)
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
@@ -368,7 +379,7 @@ class Wall(Sprite):
 
 class Cactus(Sprite):
     def __init__(self, game, x, y):
-        self.groups = game.all_sprites, game.all_walls
+        self.groups = game.all_sprites, game.all_cactus
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((TILESIZE, TILESIZE))
@@ -381,7 +392,10 @@ class Cactus(Sprite):
         self.y = y * TILESIZE
         self.rect.x = self.x
         self.rect.y = self.y
-        print("wall instance created")
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "cactus.png"))
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        print("cactus instance created")
 
 
 class FloorTile(Sprite):

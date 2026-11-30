@@ -22,7 +22,7 @@ from os import path
 from settings import *
 from sprites import *
 from utils import *
-
+import time
 
 # the game class a blueprint for the whole game...
 class Game:
@@ -70,6 +70,7 @@ class Game:
         self.all_coins = pg.sprite.Group()
         self.all_tiles = pg.sprite.Group()
         self.all_particles = pg.sprite.Group()
+        self.all_cactus = pg.sprite.Group()
         # instantiate player here
         
         self.wall = Wall(self,5,0)
@@ -83,14 +84,19 @@ class Game:
                     Mob(self, col, row)
                 if tile == 'C':
                     Coin(self, col, row)
-                if tile == 'I':
-                    f = FloorTile(self, col, row, CYAN)
-                    f.variant = "ice"
+                # if tile == 'I':
+                #     f = FloorTile(self, col, row, CYAN)
+                #     f.variant = "ice"
+                if tile == 'm':
+                    Cactus(self, col, row)
 
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == 'P':
                     self.player = Player(self, col, row)
+
+        
+        
     # does necessary function properties
     def run(self):
         while self.running:
@@ -107,10 +113,21 @@ class Game:
                     f.write(str(self.score))
                 if self.playing:
                     self.playing = False
-                self.running = False
+                    self.running = False
     # this block of code handles processing of changes based on input
+
+    def mob_respawn(self):
+        
+        for row, tiles in enumerate(self.map.data):
+            for col, tile in enumerate(tiles):
+                if tile == 'M':                            
+                    print(col,row)
+                    Mob(self, col, row)
+        
     def update(self):
         self.all_sprites.update()
+        pg.time.set_timer(self.mob_respawn(), 5000)
+        
 
     def draw_text(self,text,size,color,x,y):
         font_name = pg.font.match_font('arial')
