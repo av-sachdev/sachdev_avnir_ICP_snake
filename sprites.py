@@ -22,10 +22,10 @@ def collide_with_walls(sprite, group, dir):
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
             # this line checks to see if we're to the left of the wall
-            if hits[0].rect.centerx > sprite.hit_rect.centerx:
+            if sprite.vel.x > 0:
                 # reposition the player (sprite) to the left side of the wall
                 sprite.pos.x = hits[0].rect.left - sprite.hit_rect.width / 2
-            if hits[0].rect.centerx < sprite.hit_rect.centerx:
+            if sprite.vel.x < 0:
                 sprite.pos.x = hits[0].rect.right + sprite.hit_rect.width / 2 
             sprite.vel.x = 0
             sprite.hit_rect.centerx = sprite.pos.x
@@ -34,10 +34,10 @@ def collide_with_walls(sprite, group, dir):
         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
         if hits:
             # this line checks to see if we're above the wall
-            if hits[0].rect.centery > sprite.hit_rect.centery:
+            if sprite.vel.x > 0:
                 # reposition the player (sprite) to the top of the wall
                 sprite.pos.y = hits[0].rect.top - sprite.hit_rect.height / 2
-            if hits[0].rect.centery < sprite.hit_rect.centery:
+            if sprite.vel.x < 0:
                 sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.height / 2 
             sprite.vel.y = 0
             sprite.hit_rect.centery = sprite.pos.y
@@ -86,7 +86,7 @@ class Player(Sprite):
             self.acc.y = -PLAYER_ACC
         if keys[pg.K_s]:
             self.acc.y = PLAYER_ACC
-        if keys[pg.K_f]:
+        if keys[pg.K_SPACE]:
             self.pew()
            
         if self.vel.x != 0 and self.vel.y != 0:
@@ -132,6 +132,7 @@ class Player(Sprite):
         self.animate()
        
         self.acc.x += self.vel.x * self.cofric
+        self.acc.y += self.vel.y * self.cofric
         self.vel.x += self.acc.x * self.game.dt
         self.vel.y += self.acc.y * self.game.dt
        
@@ -250,6 +251,13 @@ class PewPew(Sprite):
     def update(self):
         self.rect.x += self.speed_x
         self.rect.y += self.speed_y
+        floor_hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
+               
+        if floor_hits:
+            self.kill()
+        elif floor_hits != True:
+            self.jumping = True
+               
        
         if self.rect.y < 0 or self.rect.y > HEIGHT:
             self.kill()
@@ -263,7 +271,7 @@ class Mob(Sprite):
         self.groups = game.all_sprites, game.all_mobs
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "Mob.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.image.set_colorkey(BLACK)
@@ -324,6 +332,21 @@ class Mob(Sprite):
         self.animate()
         self.follow(self.game.player)
         self.pos += self.vel * self.speed
+        floor_hits = pg.sprite.spritecollide(self, self.game.all_walls, False)
+               
+        if floor_hits:
+            self.jumping = False
+        elif floor_hits != True:
+            self.jumping = True
+
+        cactus_hits = pg.sprite.spritecollide(self, self.game.all_cactus, False)
+               
+        if cactus_hits:
+            self.jumping = self.kill()
+        elif cactus_hits != True:
+            self.jumping = True
+               
+               
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
         self.hit_rect.centery = self.pos.y

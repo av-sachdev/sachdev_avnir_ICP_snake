@@ -116,8 +116,7 @@ class Game:
                     self.running = False
     # this block of code handles processing of changes based on input
 
-    def mob_respawn(self):
-        
+    def mob_respawn(self):        
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == 'M':                            
@@ -126,7 +125,7 @@ class Game:
         
     def update(self):
         self.all_sprites.update()
-        pg.time.set_timer(self.mob_respawn(), 5000)
+        # pg.time.set_timer(self.mob_respawn(), 5000)
         
 
     def draw_text(self,text,size,color,x,y):
