@@ -74,6 +74,8 @@ class Player(Sprite):
         self.load_images()
         self.coins = 0
         self.mob_hits_counter = 0
+        self.targetx = 0
+        self.targety = 0
 
     # gets player input
     def get_keys(self):
@@ -94,10 +96,10 @@ class Player(Sprite):
     def pew(self):
         mpos = pg.mouse.get_pos()
         print(mpos)
-        targetx = mpos[0]
-        targety = mpos[1]
-        dx = targetx = self.hit_rect.x
-        dy = targety = self.hit_rect.y
+        self.targetx = mpos[0]
+        self.targety = mpos[1]
+        dx = self.targetx - self.hit_rect.x +90
+        dy = self.targety - self.hit_rect.y -180
         angle = atan2(dx,dy)
         speed_x = 10*sin(angle)
         speed_y = 10*cos(angle)
@@ -235,11 +237,12 @@ class Player(Sprite):
 
 class PewPew(Sprite):
     def __init__(self, game, x, y, w, h, sx, sy):
-        self.groups = game.all_sprites
+        self.groups = game.all_sprites, game.all_pews
         Sprite.__init__(self, self.groups)
         self.game = game
         self.image = pg.Surface((w,h))
         self.image.set_colorkey(BLACK)
+        # self.vec = pg.mouse.get_pos() - pg
         self.rect = self.image.get_rect()
         self.radius = TILESIZE/8
         pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
@@ -345,6 +348,12 @@ class Mob(Sprite):
             self.jumping = self.kill()
         elif cactus_hits != True:
             self.jumping = True
+
+        pew_hits = pg.sprite.spritecollide(self, self.game.all_pews, False)
+        if pew_hits:
+            self.kill()
+        elif floor_hits != True:
+            self.jumping = True
                
                
         self.hit_rect.centerx = self.pos.x
@@ -387,8 +396,9 @@ class Wall(Sprite):
         self.groups = game.all_sprites, game.all_walls
         Sprite.__init__(self, self.groups)
         self.game = game
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "wall.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image.fill(YELLOW)
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y

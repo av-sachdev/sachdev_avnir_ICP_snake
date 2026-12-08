@@ -71,6 +71,7 @@ class Game:
         self.all_tiles = pg.sprite.Group()
         self.all_particles = pg.sprite.Group()
         self.all_cactus = pg.sprite.Group()
+        self.all_pews = pg.sprite.Group()
         # instantiate player here
         
         self.wall = Wall(self,5,0)
@@ -116,7 +117,7 @@ class Game:
                     self.running = False
     # this block of code handles processing of changes based on input
 
-    def mob_respawn(self):        
+    def mob_respawn(self):  
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == 'M':                            
@@ -125,8 +126,8 @@ class Game:
         
     def update(self):
         self.all_sprites.update()
-        # pg.time.set_timer(self.mob_respawn(), 5000)
-        
+        pg.time.set_timer(self.mob_respawn(), 5000)
+
 
     def draw_text(self,text,size,color,x,y):
         font_name = pg.font.match_font('arial')
