@@ -114,6 +114,14 @@ class Player(Sprite):
             self.acc.y = -PLAYER_ACC
         if keys[pg.K_s]:
             self.acc.y = PLAYER_ACC
+        if keys[pg.K_LEFT]:
+            self.acc.x = -PLAYER_ACC
+        if keys[pg.K_RIGHT]:
+            self.acc.x = PLAYER_ACC
+        if keys[pg.K_UP]:
+            self.acc.y = -PLAYER_ACC
+        if keys[pg.K_DOWN]:
+            self.acc.y = PLAYER_ACC
         if keys[pg.K_SPACE]:
             self.pew()
            

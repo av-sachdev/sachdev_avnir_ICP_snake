@@ -132,6 +132,7 @@ class Game:
         self.all_sprites.update()
         # pg.time.set_timer(self.mob_respawn(), 5000)
         # self.mob_respawn()
+        # helped to make by google ai, prompt: how to use pygame to wait and repeatedly do tasks without stop
         for event in pg.event.get():
             if event.type == pg.QUIT:
                 return False
@@ -155,6 +156,7 @@ class Game:
         self.screen.fill(BLUE)
         self.all_sprites.draw(self.screen)
         self.draw_text("Frames per second: " + str(floor(1/self.dt)), 24, WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text("WASD Space to shoot", 24, WHITE, WIDTH/2,HEIGHT/3)
         # 
         pg.display.flip()
 
