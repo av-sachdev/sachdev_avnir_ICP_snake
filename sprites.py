@@ -15,32 +15,55 @@ def collide_hit_rect(one, two):
     return one.hit_rect.colliderect(two.rect)
 
 
+# def collide_with_walls(sprite, group, dir):
+#     # check for x collision
+#     if dir == 'x':
+#         # checking to see if we've collided with hitrects
+#         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
+#         if hits:
+#             # this line checks to see if we're to the left of the wall
+#             if sprite.vel.x > 0:
+#                 # reposition the player (sprite) to the left side of the wall
+#                 sprite.pos.x = hits[0].rect.left - sprite.hit_rect.width / 2
+#             if sprite.vel.x < 0:
+#                 sprite.pos.x = hits[0].rect.right + sprite.hit_rect.width / 2 
+#             sprite.vel.x = 0
+#             sprite.hit_rect.centerx = sprite.pos.x
+#     if dir == 'y':
+#         # checking to see if we've collided with hitrects
+#         hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
+#         if hits:
+#             # this line checks to see if we're above the wall
+#             if sprite.vel.x > 0:
+#                 # reposition the player (sprite) to the top of the wall
+#                 sprite.pos.y = hits[0].rect.top - sprite.hit_rect.height / 2
+#             if sprite.vel.x < 0:
+#                 sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.height / 2 
+#             sprite.vel.y = 0
+#             sprite.hit_rect.centery = sprite.pos.y
 def collide_with_walls(sprite, group, dir):
-    # check for x collision
-    if dir == 'x':
-        # checking to see if we've collided with hitrects
-        hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
-        if hits:
-            # this line checks to see if we're to the left of the wall
-            if sprite.vel.x > 0:
-                # reposition the player (sprite) to the left side of the wall
-                sprite.pos.x = hits[0].rect.left - sprite.hit_rect.width / 2
-            if sprite.vel.x < 0:
-                sprite.pos.x = hits[0].rect.right + sprite.hit_rect.width / 2 
+    hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
+    if not hits:
+        return
+    for wall in hits:
+        if dir == 'x':
+            if sprite.hit_rect.centerx < wall.rect.centerx:
+                # sprite is on the left side of the wall
+                sprite.hit_rect.right = wall.rect.left
+            else:
+                # sprite is on the right side of the wall
+                sprite.hit_rect.left = wall.rect.right
+            sprite.pos.x = sprite.hit_rect.centerx
             sprite.vel.x = 0
-            sprite.hit_rect.centerx = sprite.pos.x
-    if dir == 'y':
-        # checking to see if we've collided with hitrects
-        hits = pg.sprite.spritecollide(sprite, group, False, collide_hit_rect)
-        if hits:
-            # this line checks to see if we're above the wall
-            if sprite.vel.x > 0:
-                # reposition the player (sprite) to the top of the wall
-                sprite.pos.y = hits[0].rect.top - sprite.hit_rect.height / 2
-            if sprite.vel.x < 0:
-                sprite.pos.y = hits[0].rect.bottom + sprite.hit_rect.height / 2 
+        if dir == 'y':
+            if sprite.hit_rect.centery < wall.rect.centery:
+                # sprite is above the wall
+                sprite.hit_rect.bottom = wall.rect.top
+            else:
+                # sprite is below the wall
+                sprite.hit_rect.top = wall.rect.bottom
+            sprite.pos.y = sprite.hit_rect.centery
             sprite.vel.y = 0
-            sprite.hit_rect.centery = sprite.pos.y
 
 class Player(Sprite):
     def __init__(self, game, x, y):
@@ -62,7 +85,10 @@ class Player(Sprite):
         self.pos = vec(x,y) * TILESIZE
         # self.x = x * TILESIZE
         # self.y = y * TILESIZE
-        self.hit_rect = PLAYER_HIT_RECT
+        # self.hit_rect = PLAYER_HIT_RECT
+
+        self.hit_rect = pg.Rect(0, 0, PLAYER_HIT_RECT.width, PLAYER_HIT_RECT.height)
+        self.hit_rect.center = self.pos
         # animation stuff
         self.current_frame = 0
         self.last_update = 0
@@ -73,7 +99,7 @@ class Player(Sprite):
         print("player instance created")
         self.load_images()
         self.coins = 0
-        self.mob_hits_counter = 0
+        self.mob_hits_counter = 3
         self.targetx = 0
         self.targety = 0
 
@@ -176,10 +202,11 @@ class Player(Sprite):
         
         mob_hits = pg.sprite.spritecollide(self, self.game.all_mobs, collide_hit_rect)
         if mob_hits:
+            self.game.mob_hit_snd.play()
             print("mob hit")
-            self.mob_hits_counter+=1
+            self.mob_hits_counter-=1
 
-        if self.mob_hits_counter == 3:
+        if self.mob_hits_counter == 0:
             self.game.playing = False
             self.game.running = False
 
@@ -287,7 +314,9 @@ class Mob(Sprite):
         self.pos = vec(x,y) * TILESIZE
         # self.x = x * TILESIZE
         # self.y = y * TILESIZE
-        self.hit_rect = PLAYER_HIT_RECT
+        # self.hit_rect = PLAYER_HIT_RECT
+        self.hit_rect = pg.Rect(0, 0, PLAYER_HIT_RECT.width, PLAYER_HIT_RECT.height)
+        self.hit_rect.center = self.pos
         # animation stuff
         self.current_frame = 0
         self.last_update = 0

@@ -37,6 +37,8 @@ class Game:
         self.playing = True
         self.score = 0
         self.highscore = 0
+        self.RESPAWN_EVENT = pg.event.custom_type()
+        pg.time.set_timer(self.RESPAWN_EVENT, 500)
     # brings in data from other modules
     def load_data(self, map):
         self.game_dir = path.dirname(__file__)
@@ -44,6 +46,8 @@ class Game:
         self.img_dir = path.join(self.game_dir, 'images')
         self.snd_dir = path.join(self.game_dir, 'sounds')
         self.collect_snd = pg.mixer.Sound(path.join(self.snd_dir, "coin_collect.mp3"))
+        self.mob_hit_snd = pg.mixer.Sound(path.join(self.snd_dir, "mob_hit.mp3"))
+
 
         self.map = Map(path.join(self.game_dir, map))
         try:
@@ -126,7 +130,14 @@ class Game:
         
     def update(self):
         self.all_sprites.update()
-        pg.time.set_timer(self.mob_respawn(), 5000)
+        # pg.time.set_timer(self.mob_respawn(), 5000)
+        # self.mob_respawn()
+        for event in pg.event.get():
+            if event.type == pg.QUIT:
+                return False
+            # 3. Call the method when the event triggers
+            if event.type == self.RESPAWN_EVENT:
+                self.mob_respawn()
 
 
     def draw_text(self,text,size,color,x,y):
